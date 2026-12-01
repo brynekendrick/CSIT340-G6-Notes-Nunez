@@ -28,12 +28,22 @@ app.get('/notes', async (req, res) => {
 })
 
 // POST: Add a new note
+
 app.post('/notes', async (req, res) => {
   const { title, body } = req.body
 
+  if (!title?.trim() || !body?.trim()) {
+    return res.status(400).json({
+      error: 'Title and body are required',
+    })
+  }
+
   const { data, error } = await supabase
     .from('notes')
-    .insert({ title, body })
+    .insert({
+      title: title.trim(),
+      body: body.trim(),
+    })
     .select()
     .single()
 
@@ -43,6 +53,7 @@ app.post('/notes', async (req, res) => {
 
   res.status(201).json(data)
 })
+
 
 // DELETE: Remove a note
 app.delete('/notes/:id', async (req, res) => {
