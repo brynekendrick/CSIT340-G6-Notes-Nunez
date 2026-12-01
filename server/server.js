@@ -13,8 +13,12 @@ const app = express()
 app.use(cors({ origin: 'http://localhost:5173' }))
 app.use(express.json())
 
+// GET: Retrieve all notes
 app.get('/notes', async (req, res) => {
-  const { data, error } = await supabase.from('notes').select().order('id')
+  const { data, error } = await supabase
+    .from('notes')
+    .select()
+    .order('id')
 
   if (error) {
     return res.status(500).json({ error: error.message })
@@ -23,6 +27,7 @@ app.get('/notes', async (req, res) => {
   res.json(data)
 })
 
+// POST: Add a new note
 app.post('/notes', async (req, res) => {
   const { title, body } = req.body
 
@@ -39,12 +44,7 @@ app.post('/notes', async (req, res) => {
   res.status(201).json(data)
 })
 
-app.listen(3000, (error) => {
-  if (error) throw error
-  console.log('Server running at http://localhost:3000')
-})
-
-
+// DELETE: Remove a note
 app.delete('/notes/:id', async (req, res) => {
   const { id } = req.params
 
@@ -58,4 +58,10 @@ app.delete('/notes/:id', async (req, res) => {
   }
 
   res.status(204).end()
+})
+
+// Start server
+app.listen(3000, (error) => {
+  if (error) throw error
+  console.log('Server running at http://localhost:3000')
 })
