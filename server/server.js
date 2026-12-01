@@ -1,5 +1,6 @@
 import express from 'express'
 import { createClient } from '@supabase/supabase-js'
+import cors from 'cors'
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -8,13 +9,14 @@ const supabase = createClient(
 
 const app = express()
 
+app.use(cors({ origin: 'http://localhost:5173' }))
+
 app.get('/notes', async (req, res) => {
   const { data, error } = await supabase.from('notes').select().order('id')
 
   if (error) {
     return res.status(500).json({ error: error.message })
   }
-
   res.json(data)
 })
 
